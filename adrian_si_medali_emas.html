@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adrian — Si Medali Emas</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Inter dan Playfair Display untuk kesan mewah -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            100: '#FFF9DB',
+                            200: '#FFF0A8',
+                            300: '#FFE066',
+                            400: '#FFD43B',
+                            500: '#FCC419',
+                            600: '#FAB005',
+                            700: '#F59F00',
+                            800: '#E67700',
+                            900: '#B85D00',
+                        },
+                        obsidian: {
+                            950: '#070709',
+                            900: '#0E0E12',
+                            800: '#16161D',
+                            700: '#22222C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animasi Kustom untuk Kilau Emas dan Efek Melayang */
+        @keyframes shine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 25px rgba(252, 196, 25, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(252, 196, 25, 0.7); }
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #FFF0A8 0%, #FCC419 30%, #E67700 60%, #FFE066 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+        }
+
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #FFE066 0%, #FAB005 50%, #E67700 100%);
+            background-size: 200% auto;
+            transition: all 0.3s ease;
+        }
+
+        .bg-gold-gradient:hover {
+            background-position: right center;
+            box-shadow: 0 10px 25px -5px rgba(250, 176, 5, 0.5);
+        }
+
+        .animate-float {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: pulse-glow 3s infinite;
+        }
+
+        .animate-spin-slow {
+            animation: spin-slow 20s linear infinite;
+        }
+
+        /* Animasi Reveal saat Scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Efek Kilau pada Kartu Medali */
+        .medal-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .medal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 224, 102, 0.15), transparent);
+            transform: skewX(-25deg);
+            transition: 0.7s;
+        }
+        .medal-card:hover::before {
+            left: 150%;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070709;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #22222C;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FAB005;
+        }
+    </style>
+</head>
+<body class="bg-obsidian-950 text-gray-200 font-sans antialiased selection:bg-gold-500 selection:text-obsidian-950 overflow-x-hidden">
+
+    <!-- Canvas Latar Belakang Partikel Emas & Konfeti -->
+    <canvas id="goldCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Notifikasi Kustom (Pengganti alert()) -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-obsidian-800 border border-gold-500/50 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-gold-500/20 flex items-center justify-center text-gold-400">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div>
+                <h4 class="font-bold text-gold-400 text-sm" id="toastTitle">Pesan Terkirim!</h4>
+                <p class="text-xs text-gray-300" id="toastMessage">Terima kasih telah memberikan apresiasi untuk Adrian.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigasi -->
+    <nav id="navbar" class="fixed top-0 w-full z-40 transition-all duration-300 bg-obsidian-950/70 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gold-gradient flex items-center justify-center text-obsidian-950 font-bold text-xl shadow-lg group-hover:scale-105 transition-transform">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif font-bold text-xl tracking-wide text-white block leading-none">ADRIAN</span>
+                        <span class="text-[10px] tracking-[0.25em] text-gold-400 font-semibold uppercase">Si Medali Emas</span>
+                    </div>
+                </a>
+
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#tentang" class="text-sm font-medium text-gray-300 hover:text-gold-400 transition-colors">Profil Juara</a>
+                    <a href="#koleksi-medali" class="text-sm font-medium text-gray-300 hover:text-gold-400 transition-colors">Koleksi Emas</a>
+                    <button onclick="triggerGoldConfetti()" class="px-5 py-2.5 rounded-full bg-gold-gradient text-obsidian-950 font-semibold text-sm flex items-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                        <i class="fas fa-sparkles"></i> Rayakan Kemenangan
+                    </button>
+                </div>
+
+                <!-- Tombol Menu Mobile -->
+                <div class="md:hidden">
+                    <button id="mobileMenuBtn" class="p-2 rounded-xl text-gray-300 hover:text-gold-400 hover:bg-obsidian-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobileMenu" class="hidden md:hidden bg-obsidian-900 border-b border-white/10 px-4 pt-2 pb-6 space-y-3">
+            <a href="#tentang" class="block px-3 py-2 rounded-xl text-base font-medium text-gray-300 hover:text-gold-400 hover:bg-obsidian-800">Profil Juara</a>
+            <a href="#koleksi-medali" class="block px-3 py-2 rounded-xl text-base font-medium text-gray-300 hover:text-gold-400 hover:bg-obsidian-800">Koleksi Emas</a>
+            <button onclick="triggerGoldConfetti()" class="w-full mt-2 px-5 py-3 rounded-xl bg-gold-gradient text-obsidian-950 font-semibold text-sm flex items-center justify-center gap-2">
+                <i class="fas fa-trophy"></i> Rayakan Kemenangan
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex items-center pt-20 pb-16 overflow-hidden z-10">
+        <!-- Efek Cahaya Latar -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-gold-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-amber-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Kolom Teks -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian-800/80 border border-gold-500/30 text-gold-300 text-xs font-semibold tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
+                        Sang Juara Bertahan • Kolektor Podium Utama
+                    </div>
+                    
+                    <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight text-white">
+                        Adrian <br>
+                        <span class="text-gold-gradient">Si Medali Emas</span>
+                    </h1>
+                    
+                    <p class="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Dedikasi tanpa batas, ketajaman mental, dan konsistensi di puncak prestasi. Mengubah setiap keringat dan kerja keras menjadi kilau emas kebanggaan bangsa di panggung nasional maupun internasional.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#koleksi-medali" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gold-gradient text-obsidian-950 font-bold text-sm tracking-wide flex items-center justify-center gap-3 hover:scale-105 transition-transform">
+                            <span>Lihat Koleksi Medali</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <button onclick="triggerGoldConfetti()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/30 text-gold-300 font-semibold text-sm flex items-center justify-center gap-3 transition-all cursor-pointer">
+                            <i class="fas fa-award text-gold-400"></i>
+                            <span>Beri Tepuk Tangan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kolom Visual Medali 3D SVG Interaktif -->
+                <div class="lg:col-span-5 flex justify-center items-center relative">
+                    <!-- Cincin Berputar di Belakang Medali -->
+                    <div class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-dashed border-gold-500/20 animate-spin-slow"></div>
+                    <div class="absolute w-60 h-60 sm:w-80 sm:h-80 rounded-full border border-gold-500/10"></div>
+
+                    <!-- Ilustrasi SVG Medali Emas -->
+                    <div onclick="triggerGoldConfetti()" title="Klik medali untuk merayakan!" class="relative cursor-pointer animate-float group select-none">
+                        <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-obsidian-900/60 backdrop-blur-sm border border-gold-500/30 flex items-center justify-center animate-glow p-6 transition-transform duration-500 group-hover:scale-105">
+                            <svg viewBox="0 0 240 280" class="w-full h-full drop-shadow-[0_15px_25px_rgba(250,176,5,0.4)]">
+                                <defs>
+                                    <linearGradient id="ribbonLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#991B1B" />
+                                        <stop offset="100%" stop-color="#DC2626" />
+                                    </linearGradient>
+                                    <linearGradient id="ribbonRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#F8FAFC" />
+                                        <stop offset="100%" stop-color="#CBD5E1" />
+                                    </linearGradient>
+                                    <linearGradient id="goldOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFF0A8" />
+                                        <stop offset="30%" stop-color="#FCC419" />
+                                        <stop offset="70%" stop-color="#E67700" />
+                                        <stop offset="100%" stop-color="#FFE066" />
+                                    </linearGradient>
+                                    <linearGradient id="goldInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#B85D00" />
+                                        <stop offset="50%" stop-color="#FAB005" />
+                                        <stop offset="100%" stop-color="#FFF0A8" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Pita Merah Putih -->
+                                <polygon points="65,10 105,10 125,110 85,110" fill="url(#ribbonLeft)" />
+                                <polygon points="175,10 135,10 115,110 155,110" fill="url(#ribbonRight)" />
+                                
+                                <!-- Pengait Cincin Emas -->
+                                <rect x="108" y="102" width="24" height="16" rx="4" fill="url(#goldOuter)" />
+                                <circle cx="120" cy="118" r="10" fill="none" stroke="url(#goldOuter)" stroke-width="5" />
+
+                                <!-- Badan Medali Utama -->
+                                <circle cx="120" cy="185" r="76" fill="url(#goldOuter)" />
+                                <circle cx="120" cy="185" r="65" fill="url(#goldInner)" />
+                                <circle cx="120" cy="185" r="58" fill="none" stroke="#FFF9DB" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8" />
+
+                                <!-- Bintang & Angka 1 -->
+                                <polygon points="120,136 126,150 141,150 129,159 133,173 120,164 107,173 111,159 99,150 114,150" fill="#FFF9DB" />
+                                <text x="120" y="218" font-family="Playfair Display, serif" font-size="42" font-weight="bold" fill="#FFF9DB" text-anchor="middle">#1</text>
+                                <text x="120" y="234" font-family="Inter, sans-serif" font-size="9" font-weight="bold" letter-spacing="3" fill="#422006" text-anchor="middle">ADRIAN GOLD</text>
+                            </svg>
+                        </div>
+                        <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-obsidian-800 border border-gold-500/40 text-gold-300 text-[11px] px-3 py-1 rounded-full whitespace-nowrap shadow-lg">
+                            Klik medali untuk efek kilau
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bagian Tentang Adrian -->
+    <section id="tentang" class="relative py-24 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Kartu Profil Visual -->
+                <div class="lg:col-span-5 reveal">
+                    <div class="relative rounded-3xl overflow-hidden bg-gradient-to-b from-obsidian-800 to-obsidian-900 border border-gold-500/30 p-8 shadow-2xl">
+                        <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-obsidian-950 relative flex items-center justify-center border border-white/10">
+                            <!-- Ilustrasi SVG Medali Emas Eksklusif -->
+                            <div class="w-full h-full flex items-center justify-center p-8 pb-24 bg-[radial-gradient(circle_at_center,rgba(252,196,25,0.18)_0%,transparent_70%)]">
+                                <svg viewBox="0 0 240 280" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-[0_15px_30px_rgba(250,176,5,0.45)] hover:scale-105 transition-transform duration-700">
+                                    <defs>
+                                        <linearGradient id="cardRibbonLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#991B1B" />
+                                            <stop offset="100%" stop-color="#DC2626" />
+                                        </linearGradient>
+                                        <linearGradient id="cardRibbonRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#F8FAFC" />
+                                            <stop offset="100%" stop-color="#CBD5E1" />
+                                        </linearGradient>
+                                        <linearGradient id="cardGoldOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#FFF0A8" />
+                                            <stop offset="30%" stop-color="#FCC419" />
+                                            <stop offset="70%" stop-color="#E67700" />
+                                            <stop offset="100%" stop-color="#FFE066" />
+                                        </linearGradient>
+                                        <linearGradient id="cardGoldInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" stop-color="#B85D00" />
+                                            <stop offset="50%" stop-color="#FAB005" />
+                                            <stop offset="100%" stop-color="#FFF0A8" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Pita Medali -->
+                                    <polygon points="65,10 105,10 125,110 85,110" fill="url(#cardRibbonLeft)" />
+                                    <polygon points="175,10 135,10 115,110 155,110" fill="url(#cardRibbonRight)" />
+                                    <!-- Pengait -->
+                                    <rect x="108" y="102" width="24" height="16" rx="4" fill="url(#cardGoldOuter)" />
+                                    <circle cx="120" cy="118" r="10" fill="none" stroke="url(#cardGoldOuter)" stroke-width="5" />
+                                    <!-- Kepingan Medali -->
+                                    <circle cx="120" cy="185" r="76" fill="url(#cardGoldOuter)" />
+                                    <circle cx="120" cy="185" r="65" fill="url(#cardGoldInner)" />
+                                    <circle cx="120" cy="185" r="58" fill="none" stroke="#FFF9DB" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85" />
+                                    <!-- Bintang Juara -->
+                                    <polygon points="120,145 131,168 156,171 138,188 142,213 120,201 98,213 102,188 84,171 109,168" fill="#FFF9DB" />
+                                    <text x="120" y="234" font-family="Inter, sans-serif" font-size="9" font-weight="bold" letter-spacing="3" fill="#422006" text-anchor="middle">GOLD MEDALIST</text>
+                                </svg>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/30 to-transparent pointer-events-none"></div>
+                            <div class="absolute bottom-5 left-5 right-5">
+                                <span class="px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-xs font-bold uppercase tracking-wider">Atlet & Inovator Juara</span>
+                                <h3 class="font-serif text-2xl font-bold text-white mt-2">Adrian Pratama</h3>
+                                <p class="text-xs text-gray-300">"Emas bukan sekadar logam, melainkan bukti dari ribuan jam latihan saat orang lain tertidur."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Narasi Profil -->
+                <div class="lg:col-span-7 space-y-6 reveal">
+                    <span class="text-gold-400 font-semibold text-sm tracking-widest uppercase">Filosofi & Karakter</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">
+                        Mengapa Dijuluki <span class="text-gold-gradient">"Si Medali Emas"</span>?
+                    </h2>
+                    <p class="text-gray-300 leading-relaxed text-base sm:text-lg">
+                        Julukan <strong>"Si Medali Emas"</strong> lahir bukan karena keberuntungan, melainkan dari rekam jejak luar biasa Adrian yang selalu berhasil membawa pulang medali emas pada setiap kejuaraan besar sejak tahun 2022.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed">
+                        Dengan kombinasi disiplin tinggi, ketenangan di bawah tekanan detik-detik penentuan, serta strategi yang presisi, Adrian menjadi standar emas baru bagi generasi muda Indonesia untuk berani bermimpi dan menaklukkan panggung dunia.
+                    </p>
+
+                    <!-- Poin Keunggulan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                        <div class="p-4 rounded-2xl bg-obsidian-900 border border-white/5 flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center shrink-0 mt-1">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Mental Baja</h4>
+                                <p class="text-xs text-gray-400 mt-1">Tetap tenang dan fokus tajam di situasi paling kritis.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-obsidian-900 border border-white/5 flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center shrink-0 mt-1">
+                                <i class="fas fa-stopwatch"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Disiplin Ekstrem</h4>
+                                <p class="text-xs text-gray-400 mt-1">Konsistensi latihan terukur setiap hari tanpa kompromi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian Koleksi Medali Emas -->
+    <section id="koleksi-medali" class="relative py-24 bg-obsidian-900/50 border-t border-white/5 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                <span class="text-gold-400 font-semibold text-sm tracking-widest uppercase">Etalase Kejayaan</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-white mt-2">Galeri Medali Emas</h2>
+                <p class="text-gray-400 mt-4 text-sm sm:text-base">
+                    Daftar pencapaian medali emas paling prestisius yang berhasil dipersembahkan oleh Adrian.
+                </p>
+            </div>
+
+            <!-- Grid Kartu Medali -->
+            <div id="medalGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Kartu 1 -->
+                <div class="medal-card reveal bg-obsidian-800/80 border border-gold-500/20 rounded-3xl p-7 hover:border-gold-400 transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            EMAS #1
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-white group-hover:text-gold-300 transition-colors">
+                        Olimpiade Airlangga
+                    </h3>
+                    <p class="text-xs text-gold-400/80 font-medium mt-1 mb-3">Juara 1 • Medali Emas</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Berhasil meraih posisi puncak dengan skor tertinggi dan membawa pulang medali emas kebanggaan.
+                    </p>
+                </div>
+
+                <!-- Kartu 2 -->
+                <div class="medal-card reveal bg-obsidian-800/80 border border-gold-500/20 rounded-3xl p-7 hover:border-gold-400 transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-medal"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            EMAS #2
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-white group-hover:text-gold-300 transition-colors">
+                        Olimpiade METANOL
+                    </h3>
+                    <p class="text-xs text-gold-400/80 font-medium mt-1 mb-3">Juara 1 • Medali Emas</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Menunjukkan ketajaman analisis dan kecepatan penyelesaian soal hingga meraih podium tertinggi.
+                    </p>
+                </div>
+
+                <!-- Kartu 3 -->
+                <div class="medal-card reveal bg-obsidian-800/80 border border-gold-500/20 rounded-3xl p-7 hover:border-gold-400 transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            EMAS #3
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-white group-hover:text-gold-300 transition-colors">
+                        Olimpiade Airlangga
+                    </h3>
+                    <p class="text-xs text-gold-400/80 font-medium mt-1 mb-3">Juara 1 • Medali Emas</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Kembali mempertahankan tradisi juara dengan mempersembahkan medali emas pada ajang Olimpiade Airlangga.
+                    </p>
+                </div>
+
+                <!-- Kartu 4 -->
+                <div class="medal-card reveal bg-obsidian-800/80 border border-gold-500/20 rounded-3xl p-7 hover:border-gold-400 transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            EMAS #4
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-white group-hover:text-gold-300 transition-colors">
+                        Lomba Cerdas Cermat
+                    </h3>
+                    <p class="text-xs text-gold-400/80 font-medium mt-1 mb-3">Juara 1 • Medali Emas</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Tampil memukau dengan wawasan luas dan ketepatan menjawab di babak final hingga keluar sebagai juara utama.
+                    </p>
+                </div>
+
+                <!-- Kartu 5 -->
+                <div class="medal-card reveal bg-obsidian-800/80 border border-gold-500/20 rounded-3xl p-7 hover:border-gold-400 transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            EMAS #5
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-white group-hover:text-gold-300 transition-colors">
+                        Lomba Menulis Indah
+                    </h3>
+                    <p class="text-xs text-gold-400/80 font-medium mt-1 mb-3">Juara 1 • Medali Emas</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Memadukan ketelitian, kerapian, dan nilai estetika tinggi dalam setiap goresan tulisan terbaik.
+                    </p>
+                </div>
+
+                <!-- Kartu 6 -->
+                <div class="medal-card reveal bg-obsidian-800/80 border border-gold-500/20 rounded-3xl p-7 hover:border-gold-400 transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-gradient flex items-center justify-center text-obsidian-950 text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            EMAS #6
+                        </span>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-white group-hover:text-gold-300 transition-colors">
+                        Juara Kelas
+                    </h3>
+                    <p class="text-xs text-gold-400/80 font-medium mt-1 mb-3">Peringkat 1 • Prestasi Akademik</p>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Menjaga konsistensi belajar dan meraih nilai akademik tertinggi sebagai bintang kelas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian Kirim Pesan Apresiasi -->
+    <section class="relative py-20 bg-gradient-to-b from-obsidian-900 to-obsidian-950 border-t border-white/5 z-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-obsidian-800/80 border border-gold-500/30 rounded-3xl p-8 sm:p-12 shadow-2xl reveal">
+                <div class="text-center max-w-xl mx-auto mb-8">
+                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">Kirim Dukungan untuk <span class="text-gold-gradient">Adrian</span></h2>
+                    <p class="text-gray-400 text-sm mt-2">
+                        Tuliskan ucapan selamat, doa, atau ajakan kolaborasi untuk sang peraih medali emas.
+                    </p>
+                </div>
+
+                <form id="supportForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Nama Anda</label>
+                            <input type="text" id="senderName" required placeholder="Contoh: Budi Santoso" 
+                                   class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white text-sm focus:outline-none focus:border-gold-400 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Kota / Instansi</label>
+                            <input type="text" id="senderCity" placeholder="Contoh: Jakarta" 
+                                   class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white text-sm focus:outline-none focus:border-gold-400 transition-colors">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Pesan Apresiasi</label>
+                        <textarea id="senderMessage" rows="3" required placeholder="Terus harumkan nama Indonesia, Adrian Si Medali Emas!" 
+                                  class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white text-sm focus:outline-none focus:border-gold-400 transition-colors"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-4 rounded-xl bg-gold-gradient text-obsidian-950 font-bold text-sm tracking-wide hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fas fa-paper-plane"></i> Kirim Ucapan & Rayakan
+                    </button>
+                </form>
+
+                <!-- Dinding Ucapan Terbaru -->
+                <div id="wishesList" class="mt-8 pt-6 border-t border-white/10 space-y-3">
+                    <p class="text-xs font-semibold text-gold-400 uppercase tracking-wider mb-3">Ucapan Terbaru dari Pendukung:</p>
+                    <div class="p-4 rounded-2xl bg-obsidian-950/70 border border-white/5 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">R</div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-white">Rina Kusuma</span>
+                                <span class="text-[11px] text-gray-500">• Bandung</span>
+                            </div>
+                            <p class="text-xs text-gray-300 mt-1">Bangga banget lihat Adrian selalu naik podium tertinggi! Menginspirasi anak-anak muda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-obsidian-950 border-t border-white/5 py-10 text-center relative z-10">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <i class="fas fa-medal text-gold-400 text-xl"></i>
+                <span class="font-serif font-bold text-lg text-white">ADRIAN — SI MEDALI EMAS</span>
+            </div>
+            <p class="text-xs text-gray-500">
+                &copy; 2026 Adrian Official Showcase. Dedikasi, Prestasi, dan Kebanggaan Emas.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript untuk Animasi & Interaktivitas -->
+    <script>
+        // 1. Toggle Menu Mobile
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Tutup menu mobile saat link diklik
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 2. Animasi Reveal saat Scroll & Counter Angka
+        const revealElements = document.querySelectorAll('.reveal');
+        const counters = document.querySelectorAll('.counter');
+        let countersStarted = false;
+
+        function handleScrollAnimations() {
+            const windowHeight = window.innerHeight;
+            
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 80) {
+                    el.classList.add('active');
+                }
+            });
+
+            // Jalankan counter saat bagian statistik terlihat
+            const statSection = document.getElementById('statistik');
+            if (statSection && !countersStarted) {
+                const statTop = statSection.getBoundingClientRect().top;
+                if (statTop < windowHeight - 50) {
+                    countersStarted = true;
+                    counters.forEach(counter => {
+                        const target = +counter.getAttribute('data-target');
+                        const duration = 1800; // ms
+                        const stepTime = 20;
+                        const steps = duration / stepTime;
+                        const increment = target / steps;
+                        let current = 0;
+
+                        const timer = setInterval(() => {
+                            current += increment;
+                            if (current >= target) {
+                                counter.innerText = target;
+                                clearInterval(timer);
+                            } else {
+                                counter.innerText = Math.ceil(current);
+                            }
+                        }, stepTime);
+                    });
+                }
+            }
+        }
+
+        window.addEventListener('scroll', handleScrollAnimations);
+        window.addEventListener('load', handleScrollAnimations);
+
+        // 3. Notifikasi Toast Kustom (Pengganti alert)
+        function showToast(title, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMessage').innerText = message;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        // 5. Form Kirim Ucapan
+        document.getElementById('supportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('senderName').value.trim();
+            const city = document.getElementById('senderCity').value.trim() || 'Indonesia';
+            const msg = document.getElementById('senderMessage').value.trim();
+
+            if (name && msg) {
+                const wishesList = document.getElementById('wishesList');
+                const initial = name.charAt(0).toUpperCase();
+                
+                const newWish = document.createElement('div');
+                newWish.className = 'p-4 rounded-2xl bg-obsidian-950/90 border border-gold-500/30 flex items-start gap-3 animate-pulse';
+                newWish.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-gold-gradient text-obsidian-950 flex items-center justify-center text-xs font-bold shrink-0">${initial}</div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-gold-300">${name}</span>
+                            <span class="text-[11px] text-gray-500">• ${city} • Baru saja</span>
+                        </div>
+                        <p class="text-xs text-gray-200 mt-1">${msg}</p>
+                    </div>
+                `;
+                
+                wishesList.insertBefore(newWish, wishesList.children[1]);
+                setTimeout(() => newWish.classList.remove('animate-pulse'), 1500);
+
+                this.reset();
+                triggerGoldConfetti();
+                showToast('Apresiasi Terkirim!', `Terima kasih ${name}, dukunganmu telah ditambahkan!`);
+            }
+        });
+
+        // 6. Canvas Partikel Debu Emas & Ledakan Konfeti Emas
+        const canvas = document.getElementById('goldCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let confetti = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Inisialisasi Partikel Emas Melayang Halus
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.5,
+                speedY: Math.random() * -0.4 - 0.1,
+                speedX: (Math.random() - 0.5) * 0.3,
+                alpha: Math.random() * 0.5 + 0.1
+            });
+        }
+
+        // Fungsi Memicu Ledakan Konfeti Emas
+        function triggerGoldConfetti() {
+            const goldColors = ['#FFF0A8', '#FFE066', '#FCC419', '#FAB005', '#E67700', '#FFFFFF'];
+            for (let i = 0; i < 80; i++) {
+                confetti.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+                    y: canvas.height / 2,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 5 + 3,
+                    color: goldColors[Math.floor(Math.random() * goldColors.length)],
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: Math.random() * -12 - 4,
+                    gravity: 0.35,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 12,
+                    life: 1
+                });
+            }
+        }
+
+        // Loop Animasi Canvas
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Gambar partikel debu emas latar belakang
+            particles.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+
+                if (p.y < 0) p.y = canvas.height;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(252, 196, 25, ${p.alpha})`;
+                ctx.fill();
+            });
+
+            // Gambar konfeti emas saat dipicu
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += c.gravity;
+                c.rotation += c.rotationSpeed;
+                c.life -= 0.01;
+
+                if (c.life <= 0 || c.y > canvas.height + 20) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.rotate((c.rotation * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, c.life);
+                ctx.fillStyle = c.color;
+                ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.onload = function() {
+            handleScrollAnimations();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
